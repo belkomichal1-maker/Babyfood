@@ -1,0 +1,4 @@
+# Osobné predvyplnenie profilu – nikdy nezverejňovať
+www/js/prefill.js
+node_modules/
+.DS_Store
