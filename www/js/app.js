@@ -1,6 +1,6 @@
 // Hlavný modul: inicializácia, smerovanie (hash router), spodná navigácia, globálne akcie.
 import { openDB } from './db.js';
-import { initBackup, onStatus, getStatus } from './backup.js';
+import { initBackup, onStatus, getStatus, getStatusSync } from './backup.js';
 import { S, loadAll } from './store.js';
 import { icon, openSheet, bindChartTips, animateBars, closeAllSheets } from './ui.js';
 import { esc } from './util.js';
@@ -158,8 +158,31 @@ async function start() {
   }
   onStatus(() => updateBackupPill());
   await render();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW', err));
-  }
+  setupUpdates();
+}
+
+// Aktualizácie: nová verzia (nový sw.js) sa stiahne pri otvorení aplikácie a hneď sa načíta –
+// ale nikdy uprostred rozpísaného formulára a až po dobehnutí automatickej zálohy.
+function setupUpdates() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  const hadController = !!navigator.serviceWorker.controller; // pri úplne prvej inštalácii sa nereloaduje
+  let pending = false, reloading = false;
+  const busy = () => !!document.querySelector('.sheet-wrap') || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+  const doReload = async () => {
+    if (reloading) return;
+    reloading = true;
+    for (let i = 0; i < 20; i++) { const st = getStatusSync(); if (!st || !(st.pending > 0)) break; await new Promise((r) => setTimeout(r, 150)); }
+    location.reload();
+  };
+  const tryReload = () => { if (pending && !busy()) doReload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) { pending = true; tryReload(); } });
+  window.addEventListener('hashchange', () => setTimeout(tryReload, 50));
+  document.addEventListener('click', () => setTimeout(tryReload, 600));
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      else if (pending) doReload();
+    });
+  }).catch((err) => console.warn('SW', err));
 }
 start();

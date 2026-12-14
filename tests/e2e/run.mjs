@@ -62,7 +62,9 @@ await test('Plán sa nedá spustiť bez pripravenosti', async () => {
   assert(await page.locator('[data-act=start]').isDisabled(), 'tlačidlo štartu by malo byť neaktívne');
 });
 await test('Vyhodnotenie pripravenosti a spustenie plánu', async () => {
-  for (const id of ['head', 'sit', 'coord', 'swallow', 'overall']) { await page.locator(`[data-act=ready][data-id=${id}]`).check(); await page.waitForTimeout(300); }
+  const rt = await page.locator('#main').innerText();
+  assert(rt.includes('Overíte až pri prvých ochutnávkach') && !rt.includes('vymizol vytláčací reflex'), 'prehĺtanie má byť až pri prvých ochutnávkach');
+  for (const id of ['head', 'sit', 'coord', 'overall']) { await page.locator(`[data-act=ready][data-id=${id}]`).check(); await page.waitForTimeout(300); }
   await shot('04-readiness');
   await page.fill('[name=start]', today);
   await click('[data-act=start]');
@@ -70,6 +72,7 @@ await test('Vyhodnotenie pripravenosti a spustenie plánu', async () => {
   assert(page.url().includes('#/plan'), 'nepresmerovalo na plán');
   const t = await page.locator('#main').innerText();
   assert(t.includes('Mrkva'), 'prvý deň nemá mrkvu');
+  assert(t.includes('Pri prvých ochutnávkach sledujte'), 'chýba upozornenie na prehĺtanie v prvých dňoch');
   await shot('05-plan-day1');
 });
 await test('Domovská obrazovka: vek, etapa, plán, kalórie, alergény', async () => {
@@ -405,6 +408,31 @@ await test('Offline fungovanie (service worker)', async () => {
   const t = await page.locator('#main').innerText();
   await context.setOffline(false);
   assert(t.includes('Energia z príkrmov'), 'offline sa nenačítalo');
+});
+await test('Aktualizácia: nová verzia sa po otvorení načíta sama, údaje zostanú', async () => {
+  const swPath = new URL('../../www/sw.js', import.meta.url);
+  const orig = readFileSync(swPath, 'utf8');
+  const entries = await page.locator('[data-act=edit-entry]').count();
+  try {
+    await page.goto(BASE + '#/home'); await page.waitForTimeout(800);
+    await page.evaluate(() => { window.__staraVerzia = true; });
+    writeFileSync(swPath, orig.replace("const CACHE = 'babyfood-", "const CACHE = 'babyfood-t" + Date.now() + '-'));
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r && r.update()));
+    let reloaded = false;
+    for (let i = 0; i < 40 && !reloaded; i++) { await page.waitForTimeout(250); reloaded = await page.evaluate(() => !window.__staraVerzia).catch(() => false); }
+    assert(reloaded, 'stránka sa po novej verzii neobnovila');
+    await page.waitForTimeout(600);
+    assert((await page.locator('#main').innerText()).includes('Energia z príkrmov'), 'po aktualizácii sa nenačítala domovská obrazovka');
+  } finally {
+    // vrátiť pôvodný sw.js = ďalšia „nová verzia“ – počkať, kým sa aj tá načíta, aby nerušila ďalšie testy
+    writeFileSync(swPath, orig);
+    await page.evaluate(() => { window.__staraVerzia = true; }).catch(() => {});
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r && r.update())).catch(() => {});
+    for (let i = 0; i < 40; i++) { await page.waitForTimeout(250); if (await page.evaluate(() => !window.__staraVerzia).catch(() => false)) break; }
+    await page.waitForTimeout(800);
+  }
+  await go('diary');
+  assert((await page.locator('[data-act=edit-entry]').count()) >= Math.min(1, entries), 'údaje po aktualizácii');
 });
 await test('Žiadne horizontálne posúvanie na všetkých obrazovkách', async () => {
   const routes = ['home', 'plan', 'calendar', 'order', 'foods', 'food/losos', 'recipes', 'allergens', 'allergen/arasidy', 'nutrition', 'nutrients', 'diary', 'digestion', 'growth', 'safety', 'firstaid', 'unsafe', 'methods', 'readiness', 'sources', 'settings', 'backup', 'more'];

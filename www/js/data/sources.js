@@ -197,6 +197,12 @@ export const SOURCES = {
     authors: 'National Health Service (UK)', pub: 'nhs.uk',
     url: 'https://www.nhs.uk/baby/weaning-and-feeding/babys-first-solid-foods/',
   },
+  CDC_SOLIDS: {
+    org: 'CDC', year: 2026, type: 'ph',
+    title: 'When, What, and How to Introduce Solid Foods (Infant and Toddler Nutrition)',
+    authors: 'Centers for Disease Control and Prevention', pub: 'cdc.gov (posledná revízia 14. 4. 2026)',
+    url: 'https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/when-what-and-how-to-introduce-solid-foods.html',
+  },
   CDC_CHOKING: {
     org: 'CDC', year: 2024, type: 'ph',
     title: 'Choking Hazards (Infant and Toddler Nutrition)',

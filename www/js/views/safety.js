@@ -68,8 +68,9 @@ export function renderReadiness() {
     title: 'Pripravenosť', back: true, sub: `Vek: ${ageText(p.birthDate, t)} (${weeksOld} týždňov)`,
     html: `<div class="card tint-butter"><div class="row"><div style="width:90px;flex:none">${ILL.bear}</div><p class="small">Príkrmy nezačínajú podľa kalendára, ale podľa vývoja dieťaťa. Všetky znaky sa zvyčajne objavia spoločne okolo 6. mesiaca.</p></div></div>
       ${weeksOld < 17 ? '<div class="card warn"><b>Dieťa má menej ako 17 týždňov.</b><p class="small">Pred 17. týždňom sa príkrmy nezačínajú (ESPGHAN).</p></div>' : ''}
-      <div class="card"><h3>Znaky pripravenosti</h3>${READINESS.items.map((i) => `<label class="check"><input type="checkbox" data-act="ready" data-id="${i.id}" ${r[i.id] ? 'checked' : ''}><span>${esc(i.text)}</span></label>`).join('')}
+      <div class="card"><h3>Znaky pripravenosti</h3><p class="small muted" style="margin-top:-4px">${esc(READINESS.itemsNote)}</p>${READINESS.items.map((i) => `<label class="check"><input type="checkbox" data-act="ready" data-id="${i.id}" ${r[i.id] ? 'checked' : ''}><span>${esc(i.text)}</span></label>`).join('')}
         ${p.readinessCheckedAt ? `<p class="small muted">Naposledy hodnotené ${fmtDate(p.readinessCheckedAt)}</p>` : ''}<div class="row wrap">${srcLinks(READINESS.src)}</div></div>
+      <div class="card tint-sky"><h3>${esc(READINESS.atFirstTastes.title)}</h3><ul>${READINESS.atFirstTastes.items.map((s) => `<li class="small" style="margin-bottom:4px">${esc(s)}</li>`).join('')}</ul>${rec(READINESS.atFirstTastes.text, READINESS.atFirstTastes.ev, READINESS.atFirstTastes.src)}</div>
       <div class="card tint-pink"><h3>Toto samo osebe NIE JE znak pripravenosti</h3><ul>${READINESS.notSigns.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="small">${esc(READINESS.notSignsText)}</p></div>
       <div class="card"><h3>Kedy začať – čo hovoria odborníci</h3>${READINESS.timing.map((x) => rec(x.text, x.ev, x.src)).join('')}</div>
       <div class="card ${all ? 'tint-mint' : ''}"><h3>${p.startDate ? 'Začiatok plánu' : 'Spustiť plán príkrmov'}</h3>

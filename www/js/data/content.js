@@ -36,13 +36,25 @@ export const STAGES = [
 ];
 
 export const READINESS = {
+  // Znaky, ktoré sa dajú posúdiť ešte PRED prvým jedlom (podmienka spustenia plánu)
   items: [
     { id: 'head', text: 'Udrží stabilne hlavu a krk.' },
     { id: 'sit', text: 'Sedí vzpriamene s oporou (napr. v jedálenskej stoličke) a udrží rovnováhu.' },
-    { id: 'coord', text: 'Koordinuje oči, ruky a ústa – vidí jedlo, uchopí ho a sám ho vloží do úst.' },
-    { id: 'swallow', text: 'Jedlo prehltne – automaticky ho nevytláča jazykom von (vymizol vytláčací reflex).' },
-    { id: 'overall', text: 'Celkovo pôsobí pripravene a je zdravé (nie je choré, nemá horúčku).' },
+    { id: 'coord', text: 'Koordinuje oči, ruky a ústa – pozrie sa na predmet (napr. hračku), uchopí ho a sám si ho vloží do úst.' },
+    { id: 'overall', text: 'Je zdravé a v dobrej kondícii (nie je choré, nemá horúčku) – prvé ochutnávky nezačínajte počas choroby.' },
   ],
+  itemsNote: 'Nikto nečaká, že dieťa už vie jesť. Tieto znaky sa dajú pozorovať pri hre a pri sedení, bez jedla.',
+  // Znaky, ktoré sa dajú overiť až pri prvých ochutnávkach (nie sú podmienkou spustenia)
+  atFirstTastes: {
+    title: 'Overíte až pri prvých ochutnávkach',
+    items: [
+      'Otvorí ústa, keď mu ponúknete lyžičku alebo kúsok jedla.',
+      'Jedlo prehltne – nevytláča ho jazykom späť von na bradu. Jedlo posúva jazykom dozadu.',
+    ],
+    text: 'Pred prvým jedlom sa to vedieť nedá – preto to nie je podmienkou spustenia plánu. Ak dieťa pri prvých pokusoch jedlo takmer celé vytláča jazykom von, nejde o chybu ani odmietnutie. Nič nenúťte, ponúknite znova o pár dní a pri pochybnostiach sa poraďte s pediatrom. Dávenie (ťahanie jazyka dopredu, slzenie očí) je pri učení sa jesť bežné.',
+    ev: 'consensus',
+    src: ['NHS_READY', 'CDC_SOLIDS'],
+  },
   notSigns: [
     'Záujem o jedlo a sledovanie rodičov pri jedení',
     'Žuvanie pästičiek',
@@ -56,7 +68,7 @@ export const READINESS = {
     { text: 'EFSA 2019: väčšina dojčiat nepotrebuje príkrmy pred 6. mesiacom; niektoré môžu individuálne potrebovať skôr – rozhodujú vývoj a stav dieťaťa, nie kalendár.', ev: 'moderate', src: ['EFSA2019_AGE'] },
     { text: 'Rozdiel medzi WHO a ESPGHAN vychádza najmä z toho, že WHO formuluje odporúčania pre celý svet (vrátane krajín s rizikom infekcií z nebezpečnej vody a potravín), ESPGHAN pre Európu.', ev: 'consensus', src: ['WHO2023', 'ESPGHAN2017_CF', 'ESPGHAN2025_CAMPAIGN'] },
   ],
-  src: ['NHS_READY', 'ESPGHAN2017_CF', 'WHO2023', 'EFSA2019_AGE'],
+  src: ['NHS_READY', 'CDC_SOLIDS', 'ESPGHAN2017_CF', 'WHO2023', 'EFSA2019_AGE'],
 };
 
 export const METHODS = {

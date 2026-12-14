@@ -1,7 +1,7 @@
 import { S, ctx, schedule, saveKV, byDate, saveBatch } from '../store.js';
 import { dayPlan, DEFAULT_QUEUE, foodStatus, FOOD_STATUS, exposures, plannedDateOf, MEAL_LABELS } from '../plan.js';
 import { getFood, stateLabel, NUTRIENT_META, isIronRich } from '../nutrition.js';
-import { RESPONSIVE, METHODS } from '../data/content.js';
+import { RESPONSIVE, METHODS, READINESS } from '../data/content.js';
 import { icon, srcLinks, evBadge, openSheet, toast, confirmSheet } from '../ui.js';
 import { today, addDays, fmtDate, num, esc, parseISO, iso, monthName, DOW_SHORT, diffDays, nowTime, monthYear } from '../util.js';
 import { foodEmoji, allergenName } from './common.js';
@@ -68,6 +68,7 @@ export function renderPlan(params) {
       <div class="card tint-mint"><div class="row"><span style="font-size:28px">${st.icon}</span><div><div class="small muted">Etapa ${st.id} · ${esc(st.ageHint)}</div><h3>${esc(st.name)}</h3></div></div>
         <p class="small"><b>Textúra:</b> ${esc(st.texture)}</p><p class="small"><b>Počet jedál:</b> ${esc(st.meals)}</p><p class="small"><b>Cieľ:</b> ${esc(st.goal)}</p>
         <div class="row wrap">${evBadge(st.ev)}${srcLinks(st.src)}</div></div>
+      ${day.index >= 0 && day.index < 7 ? `<div class="card tint-sky"><b>👀 Pri prvých ochutnávkach sledujte</b><ul>${READINESS.atFirstTastes.items.map((s) => `<li class="small">${esc(s)}</li>`).join('')}</ul><p class="small">Ak jedlo vytláča jazykom von, nič nenúťte a skúste to znova o pár dní.</p><div class="row wrap">${srcLinks(READINESS.atFirstTastes.src)}</div></div>` : ''}
       ${day.isRepeat ? `<div class="card tint-sky"><b>🔁 Zopakovaný deň</b><p class="small">Rovnaké jedlá ako ${fmtDate(day.repeatOf, { year: false })}. Nová potravina sa posúva.</p><button class="btn small light" data-act="unrepeat" data-d="${date}">Zrušiť opakovanie</button></div>` : ''}
       ${newCard}
       ${day.meals.map((m) => mealCard(m, date, date === t)).join('') || '<div class="card empty">Pre tento deň nie sú naplánované jedlá.</div>'}

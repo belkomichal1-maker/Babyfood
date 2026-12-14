@@ -1,5 +1,5 @@
 // AUTOGENEROVANÉ (tools/gen_sw.mjs). Offline cache všetkých súborov aplikácie.
-const CACHE = 'babyfood-12e689f4fc5c';
+const CACHE = 'babyfood-ff94b4a9e50b';
 const ASSETS = [
   "./",
   "./css/app.css",
