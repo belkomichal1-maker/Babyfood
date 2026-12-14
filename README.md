@@ -20,7 +20,7 @@ Odporúčaná možnosť – **Cloudflare Drop** alebo **Netlify Drop** (obe zada
 4. Stránka sa zobrazí na dočasnej adrese. **Kliknite „Claim“ a prihláste sa / vytvorte si bezplatný účet** – inak dočasná stránka po čase zmizne (Cloudflare: 1 hodina).
 5. Dostanete trvalú adresu `https://…`. Tú si pošlite do iPhonu (napr. e-mailom sebe).
 
-Iná možnosť: GitHub Pages (zadarmo pri verejnom repozitári). Kód je potom verejný – pozri časť 6 „Súkromie“.
+Iná možnosť: **GitHub Pages** (zadarmo pri verejnom repozitári). Repozitár obsahuje workflow `.github/workflows/pages.yml`, ktorý pri každom pushi do vetvy `main` spustí výpočtové testy a nasadí priečinok `www`. Stačí raz zapnúť *Settings → Pages → Source: GitHub Actions*. Adresa je `https://<účet>.github.io/<repozitár>/`. Kód je verejný, preto sa `www/js/prefill.js` do repozitára nenahráva (pozri časť 6 „Súkromie“).
 
 ### Krok 2 – pridať na plochu iPhonu
 
