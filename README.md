@@ -66,6 +66,7 @@ Plán sa spustí až po vyhodnotení **znakov pripravenosti** (drží hlavu, sed
 - **Denný plán a kalendár** – nové potraviny po jednej (odstup 2 dni, po alergéne 3 dni – nastaviteľné), jedlá dňa s množstvom, konzistenciou, prípravou, varovaniami a zdrojom. Zopakovať deň, odložiť potravinu, vyradiť, zmeniť poradie, vlastné potraviny. Plán sa po každej zmene prepočíta.
 - **Spôsoby kŕmenia** – lyžička, BLW, kombinácia; porovnanie a voľba.
 - **Potraviny** – 88 potravín v 11 kategóriách, nutričné hodnoty USDA na 100 g (surové aj tepelne upravené), riziko dusenia, bezpečné podávanie, vyhľadávanie, filtre, obľúbené, recepty s výslednou hmotnosťou.
+- **Recepty** – 37 receptov bez soli a cukru pre všetky etapy (pyré, kaše, kúsky na BLW, rodinné jedlá) s postupom, živinami na porciu, alergénmi, rizikom dusenia a pravidlami skladovania (NHS, HSE). Denný plán sám navrhne recepty len zo surovín, ktoré dieťa už pozná. Recept sa dá zapísať do denníka alebo upraviť ako vlastný.
 - **Alergény** – 9 hlavných alergénov, postup zavádzania, register so stavmi, história podaní, príznaky. Pri podozrení na reakciu plán alergén automaticky vynechá. Pri závažných príznakoch postup anafylaxie s tlačidlami 112/155.
 - **Výživa a kalórie** – prijaté kcal = zjedené g × kcal/100 g ÷ 100; denný, týždenný a mesačný prehľad, jedlá dňa, makroživiny, železo, zinok, vápnik, vitamíny A, C, D, B12, folát. Materské mlieko sa nepočíta. Prvé 4 týždne bez cieľa, potom len orientačný rozsah; nič sa nemá vynucovať.
 - **Denník, Trávenie, Rast** – záznamy jedál, odmietnutí, reakcií; stolica s upozornením na varovné farby (biela/sivá, čierna, krv); rast podľa štandardov WHO s percentilmi a Z-skóre.
@@ -113,5 +114,5 @@ tests/e2e/run.mjs     test celej aplikácie v prehliadači (Playwright)
 ```
 
 - Lokálne spustenie: `npx http-server www -p 8080 -c-1`, potom `http://localhost:8080`.
-- Testy: `npm test` (24 výpočtových testov) a `npm run e2e` (33 testov celej aplikácie). Posledný beh: všetky prešli.
+- Testy: `npm test` (28 výpočtových testov) a `npm run e2e` (38 testov celej aplikácie). Posledný beh: všetky prešli.
 - Po zmene ktoréhokoľvek súboru vo `www` spustite `node tools/gen_sw.mjs` (nová verzia offline vyrovnávacej pamäte).

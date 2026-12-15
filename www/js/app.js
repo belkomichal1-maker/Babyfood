@@ -10,6 +10,7 @@ import { SOURCES, SOURCE_TYPES } from './data/sources.js';
 import * as home from './views/home.js';
 import * as planV from './views/plan.js';
 import * as foodsV from './views/foods.js';
+import * as recipesV from './views/recipes.js';
 import * as allergensV from './views/allergens.js';
 import * as nutritionV from './views/nutrition.js';
 import * as diaryV from './views/diary.js';
@@ -28,7 +29,8 @@ const ROUTES = {
   order: planV.renderOrder,
   foods: foodsV.renderList,
   food: foodsV.renderDetail,
-  recipes: foodsV.renderRecipes,
+  recipes: recipesV.renderList,
+  recipe: recipesV.renderDetail,
   allergens: allergensV.renderList,
   allergen: allergensV.renderDetail,
   nutrition: nutritionV.render,

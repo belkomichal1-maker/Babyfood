@@ -232,3 +232,58 @@ test('vek a dátumy: slovenské tvary, pridanie mesiacov', () => {
   assert.equal(U.addMonths('2026-08-31', 6), '2027-02-28');
   assert.equal(U.parseNum('7,45'), 7.45);
 });
+
+// ---------------------------------------------------------------- recepty
+const RD = await import(W + 'data/recipes.js');
+const RL = await import(W + 'recipes.js');
+
+test('recepty: platné suroviny, stavy, zdroje, postup a výsledná hmotnosť', () => {
+  const ids = new Set();
+  for (const r of RD.RECIPES) {
+    assert.ok(!ids.has(r.id), 'duplicitné id ' + r.id); ids.add(r.id);
+    assert.ok(r.name && r.steps.length >= 2 && r.finalWeight > 0 && [1, 2, 3, 4].includes(r.stage) && ['spoon', 'blw', 'both'].includes(r.method), 'neúplný recept ' + r.id);
+    for (const i of r.items) {
+      const f = N.getFood(i.foodId);
+      assert.ok(f, `${r.id}: neznáma surovina ${i.foodId}`);
+      if (f.nut) assert.ok(f.nut[i.state], `${r.id}: ${i.foodId} nemá stav ${i.state}`);
+      assert.ok(i.grams > 0, `${r.id}: gramy`);
+    }
+    for (const s of r.src || []) assert.ok(SOURCES[s], `${r.id}: zdroj ${s}`);
+    const txt = (r.steps.join(' ') + ' ' + (r.tip || '')).toLowerCase();
+    assert.ok(!/\b(osoľte|posoľte|osladi|cukrom|medom)\b/.test(txt), `${r.id}: soľ/cukor/med v postupe`);
+  }
+  for (const x of RD.RECIPE_SAFETY) for (const s of x.src) assert.ok(SOURCES[s], 'zdroj bezpečnosti ' + s);
+});
+
+test('recepty: nová potravina len samostatne, nový alergén primiešaný do známeho jedla', () => {
+  const get = (id) => RD.RECIPES.find((r) => r.id === id);
+  const none = new Set();
+  assert.equal(RL.recipeFit(get('r_pyre_mrkva'), { allowed: none, newToday: ['mrkva'], stageId: 1 }).ok, true);
+  assert.equal(RL.recipeFit(get('r_pyre_zemiak_mrkva'), { allowed: new Set(['zemiak', 'repkovy']), newToday: ['mrkva'], stageId: 1 }).ok, false);
+  assert.equal(RL.recipeFit(get('r_kasa_arasidy'), { allowed: new Set(['ovos']), newToday: ['arasidy'], stageId: 2 }).ok, true);
+  assert.equal(RL.recipeFit(get('r_kasa_arasidy'), { allowed: new Set(), newToday: ['arasidy'], stageId: 2 }).ok, false);
+  assert.equal(RL.recipeFit(get('r_omeleta_spenat'), { allowed: new Set(['vajce', 'spenat', 'olivovy']), stageId: 2 }).ok, false, 'etapa 3 nemá ísť v etape 2');
+  assert.equal(RL.recipeFit(get('r_blw_mrkva'), { allowed: new Set(['mrkva']), stageId: 1, method: 'spoon' }).ok, false, 'BLW recept pri kŕmení lyžičkou');
+});
+
+test('recepty: návrhy v pláne obsahujú len zavedené suroviny a primeranú etapu', () => {
+  const ctx = baseCtx();
+  const s = P.buildSchedule(ctx, UNTIL);
+  let total = 0;
+  for (let d = START; d <= '2027-09-30'; d = U.addDays(d, 3)) {
+    const day = P.dayPlan(ctx, d, s);
+    const allowed = P.introducedBy(s, U.addDays(d, -1));
+    for (const r of RL.suggestRecipes(s, day, 'combo', 3)) {
+      total++;
+      assert.ok(r.stage <= day.stage.id, `${d}: ${r.id} etapa`);
+      for (const i of RL.keyItems(r)) assert.ok(allowed.has(i.foodId) || day.newFoods.includes(i.foodId), `${d}: ${r.id} obsahuje nezavedenú ${i.foodId}`);
+    }
+  }
+  assert.ok(total > 50, 'príliš málo návrhov: ' + total);
+});
+
+test('voda v recepte nie je „nová potravina“', () => {
+  const ctx = baseCtx({ today: '2027-01-02', diary: [{ id: 'd1', date: '2027-01-01', recipeId: 'r_pyre_mrkva', recipeItems: [{ foodId: 'mrkva', grams: 150 }, { foodId: 'voda', grams: 30 }], eatenG: 20 }] });
+  const ft = P.firstTastes(ctx);
+  assert.ok(ft.has('mrkva') && !ft.has('voda'));
+});

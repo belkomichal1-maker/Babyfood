@@ -1,4 +1,5 @@
 // Spoločné komponenty pre obrazovky.
+import { RECIPES } from '../data/recipes.js';
 import { allFoods, getFood, CATEGORIES } from '../nutrition.js';
 import { openSheet, icon } from '../ui.js';
 import { esc, norm } from '../util.js';
@@ -42,7 +43,9 @@ export function pickFood({ title = 'Vyber potravinu', includeRecipes = false, in
       let html = list.map((f) => `<button class="li" data-pick="${esc(f.id)}"><span class="ic">${foodEmoji(f)}</span><span class="txt"><span class="t">${esc(f.name)}</span><span class="s">${esc((CATEGORIES[f.cat] || {}).label || '')}${f.allergen ? ' · alergén' : ''}${f.custom ? ' · vlastná' : ''}</span></span></button>`).join('');
       if (includeRecipes && (cat === 'all' || cat === 'recept')) {
         const rs = S.recipes.filter((r) => !q || norm(r.name).includes(norm(q)));
-        html = rs.map((r) => `<button class="li" data-pick-recipe="${esc(r.id)}"><span class="ic">🍲</span><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">Recept · ${r.items.length} ingrediencií</span></span></button>`).join('') + html;
+        const bs = RECIPES.filter((r) => !q || norm(r.name).includes(norm(q)));
+        html = rs.map((r) => `<button class="li" data-pick-recipe="${esc(r.id)}"><span class="ic">🍲</span><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">Môj recept · ${r.items.length} ingrediencií</span></span></button>`).join('')
+          + (cat === 'recept' || q ? bs.map((r) => `<button class="li" data-pick-recipe="${esc(r.id)}"><span class="ic">${r.emoji || '🍲'}</span><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">Recept z aplikácie · etapa ${r.stage}</span></span></button>`).join('') : '') + html;
       }
       return html || '<div class="empty">Nič sa nenašlo.</div>';
     };

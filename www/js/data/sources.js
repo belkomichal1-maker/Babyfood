@@ -197,6 +197,18 @@ export const SOURCES = {
     authors: 'National Health Service (UK)', pub: 'nhs.uk',
     url: 'https://www.nhs.uk/baby/weaning-and-feeding/babys-first-solid-foods/',
   },
+  NHS_STORAGE: {
+    org: 'NHS', year: 2026, type: 'ph',
+    title: 'Storing and reheating food (Best Start in Life – safe weaning)',
+    authors: 'National Health Service (UK)', pub: 'nhs.uk (posledná revízia 4. 12. 2026)',
+    url: 'https://www.nhs.uk/best-start-in-life/baby/weaning/safe-weaning/storing-and-reheating-food/',
+  },
+  HSE_HOMEMADE: {
+    org: 'HSE', year: 2024, type: 'ph',
+    title: 'Homemade food for your baby (weaning)',
+    authors: 'Health Service Executive (Írsko)', pub: 'hse.ie (posledná revízia 11. 11. 2024)',
+    url: 'https://www.hse.ie/babies-children/weaning-eating/nutrition-baby/homemade-food/',
+  },
   CDC_SOLIDS: {
     org: 'CDC', year: 2026, type: 'ph',
     title: 'When, What, and How to Introduce Solid Foods (Infant and Toddler Nutrition)',

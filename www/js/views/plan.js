@@ -7,6 +7,15 @@ import { today, addDays, fmtDate, num, esc, parseISO, iso, monthName, DOW_SHORT,
 import { foodEmoji, allergenName } from './common.js';
 import { openEntryForm } from './diary.js';
 import { refresh, go } from '../nav.js';
+import { suggestRecipes, recipeCalc, keyItems } from '../recipes.js';
+
+function recipeCard(sched, day, method) {
+  const rs = suggestRecipes(sched, day, method, 3);
+  if (!rs.length) return '';
+  return `<div class="card" id="recipe-suggestions"><div class="row"><h3 style="flex:1">🍲 Recepty na tento deň</h3><button class="chip" data-act="go" data-href="recipes">Všetky ›</button></div>
+    <p class="small muted" style="margin-top:2px">Len zo surovín, ktoré dieťa už pozná${day.newFoods.length ? '. Nová potravina dňa je v recepte len samostatne alebo, ak ide o alergén, primiešaná do známeho jedla' : ''}.</p>
+    <div class="list">${rs.map((r) => { const c = recipeCalc(r); const isNew = keyItems(r).some((i) => day.newFoods.includes(i.foodId)); return `<button class="li" data-act="go" data-href="recipe/${r.id}"><span class="ic">${r.emoji || '🍲'}</span><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.time} min · ${num(c.per100.kcal, 0)} kcal/100 g${isNew ? ' · <b>s novou potravinou dňa</b>' : ''}</span></span><span class="chev">${icon('chev', 18)}</span></button>`; }).join('')}</div></div>`;
+}
 
 function notStarted() {
   return `<div class="card tint-butter"><h3>Plán ešte nezačal</h3>
@@ -72,6 +81,7 @@ export function renderPlan(params) {
       ${day.isRepeat ? `<div class="card tint-sky"><b>🔁 Zopakovaný deň</b><p class="small">Rovnaké jedlá ako ${fmtDate(day.repeatOf, { year: false })}. Nová potravina sa posúva.</p><button class="btn small light" data-act="unrepeat" data-d="${date}">Zrušiť opakovanie</button></div>` : ''}
       ${newCard}
       ${day.meals.map((m) => mealCard(m, date, date === t)).join('') || '<div class="card empty">Pre tento deň nie sú naplánované jedlá.</div>'}
+      ${recipeCard(sched, day, p.method)}
       <div class="card"><h3>Spolu za deň (plán)</h3>
         ${['kcal', 'protein', 'carbs', 'fat', 'fiber', 'fe', 'zn'].map((k) => `<div class="kv"><span>${NUTRIENT_META[k].label}</span><b>${num(day.totals[k], NUTRIENT_META[k].dec)} ${NUTRIENT_META[k].unit}</b></div>`).join('')}
         <p class="small muted">Plán nie je cieľ, ktorý treba „dojesť“. Rodič ponúka, dieťa rozhoduje koľko.</p></div>

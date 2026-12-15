@@ -194,6 +194,7 @@ await test('Vlastná potravina – pridanie, zaradenie do plánu', async () => {
 });
 await test('Recept: viac ingrediencií + výsledná hmotnosť', async () => {
   await go('recipes');
+  await click('[data-act=rtab][data-v=mine]');
   await click('[data-act=new]');
   const s = sheet();
   await s.locator('[name=name]').fill('Mrkvové pyré s olejom');
@@ -231,6 +232,49 @@ await test('Záznam receptu do denníka prepočíta zjedené množstvo', async (
   assert(/(39|40) kcal/.test(calc), 'recept 50 g: ' + calc);
   await s.locator('[data-save]').click();
   await page.waitForTimeout(400);
+});
+await test('Recepty z aplikácie: zoznam len zo známych surovín, detail', async () => {
+  await go('recipes');
+  await click('[data-act=rtab][data-v=app]');
+  let t = await page.locator('#main').innerText();
+  assert(t.includes('Z aplikácie') && t.includes('Mrkvové pyré'), 'zoznam receptov');
+  assert(!t.includes('Losos so zemiakom'), 'filter známych surovín nefunguje');
+  await click('[data-act=fit]');
+  t = await page.locator('#main').innerText();
+  assert(t.includes('Losos so zemiakom') && t.includes('ešte nepozná'), 'bez filtra má byť aj nezavedený recept s označením');
+  await click('[data-act=fit]');
+  await shot('22-recipes');
+  await go('recipe/r_pyre_mrkva');
+  t = await page.locator('#main').innerText();
+  for (const k of ['Suroviny', 'Postup', 'Ako podať', 'Živiny v porcii', 'Skladovanie', 'Všetky suroviny už dieťa pozná', 'do 2 dní']) assert(t.includes(k), 'detail: chýba ' + k);
+  await shot('23-recipe-detail');
+  await go('recipe/r_losos_zemiak');
+  t = await page.locator('#main').innerText();
+  assert(t.includes('Ešte nezavedené') && t.includes('Losos'), 'nezavedené suroviny');
+  assert(t.includes('Ryby'), 'alergén ryby');
+});
+await test('Recept z aplikácie do denníka: kalórie podľa zjedeného množstva', async () => {
+  await go('recipe/r_pyre_mrkva');
+  await click('[data-act=log]');
+  await page.waitForTimeout(300);
+  const s = sheet();
+  await s.locator('[name=offeredG]').fill('30');
+  await s.locator('[name=eatenG]').fill('30');
+  await page.waitForTimeout(150);
+  const calc = await s.locator('[data-calc]').innerText();
+  assert(/\b9 kcal/.test(calc), 'mrkvové pyré 30 g: ' + calc);
+  await s.locator('[data-save]').click();
+  await page.waitForTimeout(400);
+  await go('diary');
+  assert((await page.locator('#main').innerText()).includes('Mrkvové pyré'), 'záznam v denníku');
+});
+await test('Plán: návrhy receptov na deň len zo známych surovín', async () => {
+  await go('plan');
+  const box = page.locator('#recipe-suggestions');
+  assert(await box.count() === 1, 'chýbajú návrhy receptov');
+  const t = await box.innerText();
+  assert(/Mrkv/.test(t), 'v prvý deň má byť recept z mrkvy: ' + t);
+  assert(!/Losos|Hovädzie|Šošovica/.test(t), 'návrh obsahuje nezavedenú surovinu: ' + t);
 });
 await test('Alergén: záznam s príznakmi → podozrenie, plán ho vynechá', async () => {
   await go('allergen/vajce');

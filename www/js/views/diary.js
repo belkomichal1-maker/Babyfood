@@ -1,6 +1,7 @@
 // Denný denník: rýchly záznam jedla + výpočet živín + väzba na register alergénov.
 import { S, saveBatch, delRec, byDate } from '../store.js';
 import { getFood, per100, stateLabel, entryNutrients, dayTotals, recipePer100, NUTRIENT_META } from '../nutrition.js';
+import { findRecipe } from '../recipes.js';
 import { openSheet, toast, confirmSheet, icon, srcLinks } from '../ui.js';
 import { today, addDays, fmtDate, nowTime, num, parseNum, esc } from '../util.js';
 import { pickFood, foodEmoji, allergenName, emergencyCard } from './common.js';
@@ -52,7 +53,7 @@ export async function openEntryForm(preset = {}, existing = null) {
     if (p.type === 'recipe') { kind = 'recipe'; recipeId = p.id; } else { kind = 'food'; foodId = p.id; }
   }
   const food = kind === 'food' ? getFood(foodId) : null;
-  const recipe = kind === 'recipe' ? S.recipes.find((r) => r.id === recipeId) : null;
+  const recipe = kind === 'recipe' ? findRecipe(recipeId) : null;
   if (!food && !recipe) { toast('Potravina sa nenašla'); return; }
   const states = food && food.nut ? Object.keys(food.nut) : [];
   let state = e.state || preset.state || (food ? food.default : null);

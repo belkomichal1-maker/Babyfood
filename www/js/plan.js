@@ -20,13 +20,14 @@ const BLOCKED_ALLERGEN = new Set(['suspected', 'confirmed']);
 
 // ---------------------------------------------------------------------------------------------
 // Expozície z denníka
+const NOT_FOOD = new Set(['voda', 'mm']); // voda a materské mlieko nie sú „nová potravina“
 export function exposures(ctx) {
   const map = new Map(); // foodId -> [{date, eaten, refused, reaction}]
   const push = (id, e) => { if (!map.has(id)) map.set(id, []); map.get(id).push(e); };
   for (const e of ctx.diary || []) {
     const rec = { date: e.date, eaten: Number(e.eatenG) || 0, refused: !!e.refused, reaction: !!(e.skin || e.reactionFlag) };
-    if (e.foodId) push(e.foodId, rec);
-    if (e.recipeItems) for (const it of e.recipeItems) push(it.foodId, rec);
+    if (e.foodId && !NOT_FOOD.has(e.foodId)) push(e.foodId, rec);
+    if (e.recipeItems) for (const it of e.recipeItems) if (!NOT_FOOD.has(it.foodId)) push(it.foodId, rec);
   }
   for (const [, arr] of map) arr.sort((a, b) => (a.date < b.date ? -1 : 1));
   return map;

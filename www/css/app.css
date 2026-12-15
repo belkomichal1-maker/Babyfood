@@ -274,3 +274,8 @@ details.more .in { padding: 0 16px 14px; font-size: 15px; }
 @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 360px) { body { font-size: 16px; } h1 { font-size: 26px; } .grid3 { grid-template-columns: 1fr 1fr; } .menu-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- recepty ---------- */
+ol.steps { margin: 4px 0 0; padding-left: 22px; }
+ol.steps li { margin-bottom: 8px; line-height: 1.45; }
+ol.steps li::marker { color: var(--green-d); font-weight: 700; }

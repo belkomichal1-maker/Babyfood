@@ -158,21 +158,9 @@ export function customFoodForm(existing = null) {
 }
 
 // ------------------------------------------------------------ recepty
-export function renderRecipes() {
-  return {
-    title: 'Recepty', back: true,
-    html: `<div class="card tint-sky small">Zadajte všetky ingrediencie a ich množstvo a <b>výslednú hmotnosť</b> hotového jedla (po uvarení). Aplikácia prepočíta živiny na 100 g hotového jedla a pri zázname z neho vypočíta, čo dieťa skutočne zjedlo.</div>
-      <button class="btn block" data-act="new" style="margin-bottom:12px">${icon('plus')} Nový recept</button>
-      ${S.recipes.length ? `<div class="list">${S.recipes.map((r) => { const p = recipePer100(r); return `<button class="li" data-act="edit" data-id="${r.id}"><span class="ic">🍲</span><span class="txt"><span class="t">${esc(r.name)}</span><span class="s">${r.items.length} ingrediencií · ${num(p.per100.kcal, 0)} kcal / 100 g · Fe ${num(p.per100.fe, 2)} mg</span></span>${icon('chev')}</button>`; }).join('')}</div>` : '<div class="card empty">Zatiaľ žiadne recepty.</div>'}`,
-    actions: {
-      new: () => recipeForm(),
-      edit: (el) => recipeForm(S.recipes.find((r) => r.id === el.dataset.id)),
-    },
-  };
-}
-
-export function recipeForm(existing = null) {
-  const r = existing ? JSON.parse(JSON.stringify(existing)) : { name: '', items: [], finalWeight: null, note: '' };
+// template: nový recept vytvorený z predlohy (napr. recept z aplikácie)
+export function recipeForm(existing = null, template = null) {
+  const r = existing ? JSON.parse(JSON.stringify(existing)) : template ? JSON.parse(JSON.stringify(template)) : { name: '', items: [], finalWeight: null, note: '' };
   const drawSum = (api) => {
     const calc = recipePer100(r);
     api.el.querySelector('[data-sum]').innerHTML = `<div class="kv"><span>Hmotnosť surovín</span><b>${num(calc.rawWeight, 0)} g</b></div>
@@ -192,7 +180,7 @@ export function recipeForm(existing = null) {
     drawSum(api);
   };
   openSheet({
-    title: existing ? 'Upraviť recept' : 'Nový recept',
+    title: existing ? 'Upraviť recept' : template ? 'Môj recept z predlohy' : 'Nový recept',
     body: `<label class="f"><span>Názov *</span><input class="in" name="name" value="${esc(r.name)}"></label>
       <div class="card" style="padding:10px 14px"><div data-items></div><button class="btn small secondary block" style="margin-top:8px" data-add>${icon('plus', 18)} Pridať ingredienciu</button></div>
       <label class="f"><span>Výsledná hmotnosť hotového jedla (g) – po uvarení</span><input class="in" inputmode="decimal" name="finalWeight" value="${esc(r.finalWeight ?? '')}" placeholder="ak prázdne, použije sa súčet surovín"></label>
